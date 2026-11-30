@@ -7,6 +7,15 @@ A responsive, static website designed to be hosted on GitHub Pages. It uses plai
 - `index.html` — page content and structure
 - `styles.css` — responsive styling and visual design
 - `script.js` — mobile navigation, portfolio filters, current year and email enquiry helper
+- `images/concepts/` — the preview image for each concept in the Selected Concepts section (one `.webp` per concept, named after its folder in `concepts/`)
+
+## Updating a concept preview
+
+The previews are saved screenshots rather than live thumbnails, so they always load. If you change a concept's design, retake its screenshot:
+
+1. Open the concept in Chrome at a desktop width (around 1440 px wide) and capture the page from the top.
+2. Crop the screenshot so only the website shows, with no browser toolbar, menu bar or Dock.
+3. Save it as `images/concepts/<concept-folder>.webp` (for example `g82-plumbing.webp`), replacing the old file. Roughly 1438 × 701 px keeps the cards aligned, since the card box uses that aspect ratio.
 
 ## Before publishing
 

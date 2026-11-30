@@ -2231,24 +2231,13 @@ h1 {
 
 }
 
-/* Real concept website previews: keep the complete website visible and blend any side space. */
+/* Concept website previews: local screenshots (images/concepts/*.webp, 1438 x 701).
+   The box uses the same aspect ratio as the screenshots, so the whole website preview shows with no letterboxing. */
 .project-real-preview {
   min-height: 0;
-  aspect-ratio: 1.55;
+  aspect-ratio: 1438 / 701;
   background:#172019;
   isolation:isolate
-}
-
-.project-real-preview::before {
-  content:"";
-  position:absolute;
-  inset:-8px;
-  z-index:0;
-  background-image:var(--preview-bg);
-  background-size:cover;
-  background-position:center;
-  filter:blur(14px) brightness(.62);
-  transform:scale(1.04);
 }
 
 .project-real-preview .concept-thumbnail {
@@ -2257,7 +2246,7 @@ h1 {
   inset:0;
   width:100%;
   height:100%;
-  object-fit:contain;
+  object-fit:cover;
   object-position:top center;
   display:block;
   transition:transform .45s var(--ease)
@@ -2287,7 +2276,7 @@ h1 {
 
 @media (max-width:700px) {
   .project-real-preview {
-  aspect-ratio: 1.55;
+  aspect-ratio: 1438 / 701;
 }
 
 }
