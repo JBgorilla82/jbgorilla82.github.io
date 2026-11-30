@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quote Builder | The Crumb Factory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500&display=swap">
+<style>
+  /* ---- Colours: same palette as the Simplicity page ---- */
+  :root {
+    --ink: #2f2a2b;
+    --muted: #6f6769;
+    --sage: #6f8470;
+    --sage-deep: #566a57;
+    --blush: #f7e6e8;
+    --gold: #b49351;
+    --line: #e8dfdb;
+    --card: rgba(255, 255, 255, 0.75);
+    --err: #9a3b3b;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: transparent; }
+  body {
+    font-family: 'Jost', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  .cf { max-width: 1120px; margin: 0 auto; padding: 32px 20px 56px; }
+
+  .eyebrow {
+    margin: 0 0 .6rem;
+    font-size: .78rem;
+    font-weight: 500;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  h2, h3 {
+    margin: 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    line-height: 1.12;
+    color: var(--ink);
+  }
+  h2 { font-size: clamp(2.1rem, 5vw, 3rem); }
+  h3 { font-size: clamp(1.4rem, 3vw, 1.75rem); }
+  .intro { max-width: 48rem; margin: .9rem 0 2rem; font-size: 1.05rem; color: var(--muted); }
+
+  .card {
+    padding: 24px;
+    margin-bottom: 24px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--card);
+  }
+
+  /* ---- Form fields ---- */
+  .fields { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-top: 16px; }
+  .fld { display: block; }
+  .fld > span, .lbl {
+    display: block;
+    margin: 0 0 6px;
+    font-size: .8rem;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--sage-deep);
+  }
+  .fld.wide { grid-column: 1 / -1; }
+  input[type=text], input[type=number], input[type=date], input[type=password], input[type=url], select, textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    font: inherit;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  textarea { resize: vertical; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible, a:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  /* ---- Builder layout ---- */
+  .calc {
+    display: grid;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--card);
+  }
+  @media (min-width: 940px) { .calc { grid-template-columns: 1.55fr .75fr; } }
+  .controls { padding: 28px 24px; display: grid; gap: 34px; align-content: start; min-width: 0; }
+  .group > h3 { margin-bottom: 12px; }
+  .hint { margin: -6px 0 12px; font-size: .92rem; color: var(--muted); }
+
+  /* Starter costs */
+  .starter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 124px;
+    gap: 8px 14px;
+    align-items: start;
+    padding: 12px;
+    background: rgba(255, 255, 255, .6);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .starter + .starter { margin-top: 10px; }
+  .chk { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; padding-top: 8px; }
+  .chk input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--sage); }
+
+  /* Quote lines */
+  .lines { display: grid; gap: 12px; }
+  .line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 76px 120px 104px 38px;
+    gap: 8px 10px;
+    align-items: start;
+    padding: 12px;
+    background: rgba(255, 255, 255, .6);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .cell { position: relative; min-width: 0; }
+  .cell::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    font-size: .7rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .cell.note { grid-column: 1 / -1; }
+  .cell.note::before { content: none; }
+  .cell.total output { display: block; padding: 11px 0; font-weight: 500; white-space: nowrap; }
+  .money { position: relative; display: block; }
+  .money::before { content: '\00A3'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  .money input { padding-left: 26px; padding-right: 6px; }
+  .line input[data-f="qty"] { padding-left: 9px; padding-right: 4px; }
+  .is-edited { border-color: var(--gold) !important; background: #fffaf0 !important; }
+  .reset {
+    display: block;
+    margin: 4px 0 0;
+    padding: 0;
+    font: inherit;
+    font-size: .78rem;
+    color: var(--sage-deep);
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .x {
+    align-self: start;
+    width: 38px;
+    height: 46px;
+    margin-top: 21px;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--muted);
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .x:hover { color: var(--err); border-color: var(--line); background: #fff; }
+  .chk span { min-width: 0; overflow-wrap: anywhere; }
+  @media (max-width: 680px) {
+    .cf { padding-left: 14px; padding-right: 14px; }
+    .card { padding: 20px 16px; }
+    .controls { padding: 24px 14px; }
+    .result { padding: 24px 16px; }
+    .line { grid-template-columns: 68px minmax(0, 1fr) 38px; gap: 8px; padding: 10px; }
+    .cell.item { grid-column: 1 / -1; }
+    .cell.note { grid-column: 1 / -1; order: 3; }
+    .cell.total { grid-column: 1 / -1; order: 4; display: flex; justify-content: space-between; align-items: baseline; padding-top: 2px; }
+    .cell.total::before { margin: 0; }
+    .cell.total output { padding: 0; }
+    .x { grid-row: 2; grid-column: 3; }
+    .starter { grid-template-columns: minmax(0, 1fr) 112px; padding: 10px; }
+    .money input { padding-right: 6px; }
+  }
+
+  .add {
+    margin-top: 12px;
+    padding: 10px 18px;
+    font: inherit;
+    color: var(--sage-deep);
+    background: none;
+    border: 1px dashed var(--sage);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .add:hover { background: #fff; }
+
+  /* ---- Result panel ---- */
+  .result {
+    padding: 28px 24px;
+    background: var(--blush);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  @media (min-width: 940px) { .result { position: sticky; top: 0; align-self: start; } }
+  .kicker {
+    margin: 0;
+    font-size: .8rem;
+    font-weight: 500;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--sage-deep);
+  }
+  .price {
+    margin: 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    font-size: clamp(3rem, 8vw, 4.2rem);
+    line-height: 1;
+    color: var(--sage-deep);
+    overflow-wrap: anywhere;
+  }
+  .subs { margin: 12px 0 0; padding: 12px 0 0; display: grid; gap: 4px; border-top: 1px solid rgba(86, 106, 87, .25); }
+  .subs div { display: flex; justify-content: space-between; gap: 12px; }
+  .subs dt { color: var(--muted); }
+  .subs dd { margin: 0; font-weight: 500; }
+  .subs .zero { opacity: .5; }
+  .actions { display: grid; gap: 10px; margin-top: 18px; }
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 14px 22px;
+    font: inherit;
+    font-weight: 500;
+    text-align: center;
+    text-decoration: none;
+    color: #fff;
+    background: var(--sage-deep);
+    border: 1px solid var(--sage-deep);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  .btn:hover { background: var(--ink); border-color: var(--ink); }
+  .btn:disabled { opacity: .6; cursor: progress; }
+  .btn.ghost { color: var(--sage-deep); background: transparent; }
+  .btn.ghost:hover { color: var(--ink); background: #fff; border-color: var(--sage-deep); }
+  .btn.small { display: inline-block; width: auto; padding: 8px 16px; font-size: .92rem; }
+  .linkbtn {
+    align-self: flex-start;
+    margin-top: 8px;
+    padding: 0;
+    font: inherit;
+    font-size: .95rem;
+    color: var(--sage-deep);
+    text-decoration: underline;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .status { min-height: 1.5em; margin: 10px 0 0; font-size: .95rem; overflow-wrap: anywhere; }
+  .status.err { color: var(--err); }
+  .status a { color: var(--sage-deep); font-weight: 500; }
+  .small { margin: 14px 0 0; font-size: .88rem; color: var(--muted); }
+  #manualCopy { margin-top: 10px; font-size: .85rem; }
+
+  details.setup { margin-top: 14px; padding: 12px 14px; background: #fff; border-radius: 12px; }
+  details.setup summary { cursor: pointer; font-weight: 500; color: var(--sage-deep); }
+  details.setup ol { margin: 10px 0 12px; padding-left: 1.2rem; font-size: .92rem; color: var(--muted); }
+  details.setup li { margin-bottom: 4px; }
+  details.setup .fld { margin-top: 10px; }
+  details.setup .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+  details.setup hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+
+  .pricebar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    align-items: center;
+    margin-top: 20px;
+    font-size: .92rem;
+    color: var(--muted);
+  }
+  .pricebar p { margin: 0; }
+  .pricebar .msg { flex-basis: 100%; }
+
+  /* ---- Print view (customer-facing) ---- */
+  #printView { display: none; }
+  @media print {
+    html, body { background: #fff; }
+    .screen { display: none !important; }
+    #printView { display: block; max-width: 720px; margin: 0 auto; padding: 24px; color: #222; font-size: 11pt; }
+    #printView h1 { margin: 0; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 26pt; font-weight: 600; }
+    #printView .pv-sub { margin: 2px 0 18px; color: #666; }
+    #printView dl { display: grid; gap: 4px; margin: 0 0 18px; }
+    #printView dl div { display: flex; gap: 10px; }
+    #printView dt { width: 90px; color: #666; }
+    #printView dd { margin: 0; }
+    #printView table { width: 100%; border-collapse: collapse; }
+    #printView th, #printView td { padding: 7px 6px; text-align: left; border-bottom: 1px solid #ddd; }
+    #printView th.n, #printView td.n { text-align: right; white-space: nowrap; }
+    #printView tr.sec th { padding-top: 14px; color: #566a57; font-size: 9pt; letter-spacing: .1em; text-transform: uppercase; border-bottom: 1px solid #566a57; }
+    #printView tfoot th { font-size: 13pt; border-bottom: 0; border-top: 2px solid #222; }
+    #printView small { color: #666; }
+    #printView .pv-notes { margin-top: 18px; white-space: pre-wrap; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="cf" id="app">
+<div class="screen">
+
+  <p class="eyebrow">Private &middot; The Crumb Factory</p>
+  <h2>Quote Builder</h2>
+  <p class="intro">Build a customer quote from your price list. Change any price, add extras or custom lines as you go. Your spreadsheet is never changed: this page only reads prices from it, and the quote stays on this page until you save a copy.</p>
+
+  <section class="card" aria-labelledby="custTitle">
+    <h3 id="custTitle">Customer and event</h3>
+    <div class="fields">
+      <label class="fld"><span>Customer name</span><input id="cName" type="text" autocomplete="off"></label>
+      <label class="fld"><span>Email or phone</span><input id="cContact" type="text" autocomplete="off"></label>
+      <label class="fld"><span>Event date</span><input id="cDate" type="date"></label>
+      <label class="fld"><span>Venue</span><input id="cVenue" type="text" autocomplete="off"></label>
+      <label class="fld"><span>Guests</span><input id="cGuests" type="number" min="0" step="1" inputmode="numeric"></label>
+      <label class="fld wide"><span>Notes for this quote</span><textarea id="cNotes" rows="2"></textarea></label>
+    </div>
+  </section>
+
+  <section class="calc" aria-label="Quote">
+    <div class="controls">
+
+      <div class="group">
+        <h3>Starter costs</h3>
+        <p class="hint">Tick the ones this quote needs. Prices can be changed.</p>
+        <div id="startersList"></div>
+      </div>
+
+      <div class="group">
+        <h3>Cakes</h3>
+        <div class="lines" id="cakesList"></div>
+        <button type="button" class="add" data-add="cakes">+ Add a cake tier</button>
+      </div>
+
+      <div class="group">
+        <h3>Extras</h3>
+        <div class="lines" id="extrasList"></div>
+        <button type="button" class="add" data-add="extras">+ Add an extra</button>
+      </div>
+
+      <div class="group">
+        <h3>Custom lines</h3>
+        <p class="hint">Anything not on the price list. Use a minus price for a discount.</p>
+        <div class="lines" id="customsList"></div>
+        <button type="button" class="add" data-add="customs">+ Add a custom line</button>
+      </div>
+
+    </div>
+
+    <aside class="result" aria-label="Quote summary">
+      <p class="kicker">Quote total</p>
+      <p class="price" id="total" aria-live="polite">&pound;0.00</p>
+      <dl class="subs" id="subs"></dl>
+
+      <div class="actions">
+        <button type="button" class="btn" id="btnSheets">Save a copy to Google Sheets</button>
+        <button type="button" class="btn ghost" id="btnCopy">Copy quote as text</button>
+        <button type="button" class="btn ghost" id="btnPrint">Print or save as PDF</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <textarea id="manualCopy" rows="8" readonly hidden aria-label="Quote text to copy"></textarea>
+
+      <details class="setup" id="sheetsSetup">
+        <summary>Google Sheets set-up</summary>
+        <ol>
+          <li>Go to <strong>script.google.com</strong>, start a new project and paste in the contents of <strong>quote-to-google-sheets.gs</strong>.</li>
+          <li>Change the key at the top to a long phrase of your own, then Save.</li>
+          <li>Deploy, New deployment, Web app. Execute as <strong>Me</strong>, who has access <strong>Anyone</strong>. Approve the permissions.</li>
+          <li>Paste the Web app URL and your key below, then Test.</li>
+        </ol>
+        <label class="fld"><span>Web app URL</span><input id="gsUrl" type="url" placeholder="https://script.google.com/macros/s/&hellip;/exec" autocomplete="off"></label>
+        <label class="fld"><span>Your key</span><input id="gsKey" type="password" autocomplete="off"></label>
+        <div class="row">
+          <button type="button" class="btn ghost small" id="btnTest">Test connection</button>
+          <span id="gsMsg" class="small" style="margin:0" role="status"></span>
+        </div>
+        <hr>
+        <p class="small" style="margin-top:0">No set-up? Copy the quote, open a blank sheet and paste.</p>
+        <div class="row">
+          <button type="button" class="btn ghost small" id="btnTsv">Copy for pasting into Sheets</button>
+          <a href="https://sheets.new" target="_blank" rel="noopener" class="small" style="margin:0">Open a blank Google Sheet</a>
+        </div>
+      </details>
+
+      <button type="button" class="linkbtn" id="btnNew">Start a new quote</button>
+      <p class="small">Saved to this browser only: your price list and Google Sheets set-up. Nothing is ever written to your spreadsheet.</p>
+    </aside>
+  </section>
+
+  <section class="pricebar" aria-label="Price list">
+    <p id="priceSource"></p>
+    <button type="button" class="btn ghost small" id="btnImport">Update prices from my spreadsheet</button>
+    <button type="button" class="linkbtn" id="btnResetPrices" style="margin:0" hidden>Go back to the built-in prices</button>
+    <input type="file" id="fileImport" accept=".xlsx,.xlsm" hidden>
+    <p class="msg" id="importMsg" role="status" aria-live="polite"></p>
+  </section>
+
+</div>
+<section id="printView" aria-hidden="true"></section>
+</main>
+<noscript>This page needs JavaScript.</noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---- Built-in copy of the prices from TCF-CakeCalc.xlsx (Lookups sheet). Prices are in pence. ---- */
+  var BUILTIN = {"source":"TCF-CakeCalc.xlsx (built-in copy, 30 Nov 2026)","starters":[{"name":"Admin/Emails/Supplies/Structure/Delivery/Cake Drum/Ribbon","price":11000},{"name":"Consultation","price":2500},{"name":"Cake Samples","price":2500}],"tiers":[{"name":"Semi Naked - 4\" Round","group":"Semi Naked","size":"4\" Round","price":6457},{"name":"Semi Naked - 6\" Round","group":"Semi Naked","size":"6\" Round","price":7827},{"name":"Semi Naked - 8\" Round","group":"Semi Naked","size":"8\" Round","price":10161},{"name":"Semi Naked - 10\" Round","group":"Semi Naked","size":"10\" Round","price":11710},{"name":"Semi Naked - 12\" Round","group":"Semi Naked","size":"12\" Round","price":13435},{"name":"Buttercream - 4\" Round","group":"Buttercream","size":"4\" Round","price":7457},{"name":"Buttercream - 6\" Round","group":"Buttercream","size":"6\" Round","price":9707},{"name":"Buttercream - 8\" Round","group":"Buttercream","size":"8\" Round","price":11451},{"name":"Buttercream - 10\" Round","group":"Buttercream","size":"10\" Round","price":14474},{"name":"Buttercream - 12\" Round","group":"Buttercream","size":"12\" Round","price":15909},{"name":"Fondant - 4\" Round","group":"Fondant","size":"4\" Round","price":10257},{"name":"Fondant - 6\" Round","group":"Fondant","size":"6\" Round","price":12283},{"name":"Fondant - 8\" Round","group":"Fondant","size":"8\" Round","price":14389},{"name":"Fondant - 10\" Round","group":"Fondant","size":"10\" Round","price":16590},{"name":"Fondant - 12\" Round","group":"Fondant","size":"12\" Round","price":18681}],"extras":[{"name":"Sequins 4/6/8","price":3500},{"name":"Sequins 10/12","price":5000},{"name":"Sugar Flower 1","price":2500},{"name":"Sugar Flower 2","price":4500},{"name":"Sugar Flower 3","price":6000},{"name":"Sugar Flower Over 3","price":1000},{"name":"Glitter Crystals 4/6/8","price":3500},{"name":"Glitter Crystals 10/12","price":5000},{"name":"Filler Flowers","price":1500},{"name":"Lustre Tier","price":3000},{"name":"Fondant Ruffles/Pleats","price":7500}]};
+
+  var LS_PRICES = 'tcf-quote-prices-v1';
+  var LS_SHEETS = 'tcf-quote-sheets-v1';
+  var SHEETJS = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+  var ORDER = ['starters', 'cakes', 'extras', 'customs'];
+  var TITLES = { starters: 'Starter costs', cakes: 'Cakes', extras: 'Extras', customs: 'Other' };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function store(key, val) {
+    try {
+      if (val === undefined) return JSON.parse(localStorage.getItem(key));
+      if (val === null) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) { /* storage can be blocked: the page still works without it */ }
+    return null;
+  }
+
+  /* ---- Money (kept in whole pence so totals never drift) ---- */
+  function pence(v) {
+    var n = parseFloat(String(v).replace(/,/g, ''));
+    return isFinite(n) ? Math.round(n * 100) : 0;
+  }
+  function pounds(p) { return (p / 100).toFixed(2); }
+  function fmt(p) {
+    var s = (Math.abs(p) / 100).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return (p < 0 ? '-' : '') + '£' + s;
+  }
+  function num(v) { var n = parseFloat(v); return isFinite(n) ? n : 0; }
+
+  /* ---- Price list ---- */
+  function validPrices(p) {
+    return p && Array.isArray(p.starters) && Array.isArray(p.tiers) && p.tiers.length && Array.isArray(p.extras) && p.extras.length ? p : null;
+  }
+  var prices = validPrices(store(LS_PRICES)) || BUILTIN;
+
+  function listPrice(kind, item) {
+    var arr = kind === 'cakes' ? prices.tiers : prices.extras;
+    for (var i = 0; i < arr.length; i++) if (arr[i].name === item) return arr[i].price;
+    return null;
+  }
+
+  /* ---- Quote state (lives in memory only) ---- */
+  var nextId = 1;
+  function blankLine() { return { id: nextId++, item: '', qty: 1, unit: 0, override: false, note: '' }; }
+  function blankCustom() { return { id: nextId++, label: '', qty: 1, unit: 0 }; }
+  function starterState(prev) {
+    return prices.starters.map(function (s) {
+      var old = (prev || []).filter(function (o) { return o.name === s.name; })[0];
+      if (old) return { name: s.name, on: old.on, unit: old.override ? old.unit : s.price, override: old.override };
+      return { name: s.name, on: false, unit: s.price, override: false };
+    });
+  }
+  var S = { starters: starterState(), cakes: [blankLine()], extras: [], customs: [] };
+
+  function findLine(kind, id) {
+    for (var i = 0; i < S[kind].length; i++) if (S[kind][i].id === id) return S[kind][i];
+    return null;
+  }
+  function lineTotal(l) { return Math.round(l.unit * num(l.qty)); }
+
+  function sectionLines() {
+    var out = { starters: [], cakes: [], extras: [], customs: [] };
+    S.starters.forEach(function (s) {
+      if (s.on) out.starters.push({ item: s.name, qty: 1, unit: s.unit, note: '' });
+    });
+    ['cakes', 'extras'].forEach(function (k) {
+      S[k].forEach(function (l) {
+        if (l.item) out[k].push({ item: l.item, qty: num(l.qty), unit: l.unit, note: l.note.trim() });
+      });
+    });
+    S.customs.forEach(function (l) {
+      var label = l.label.trim();
+      if (label || l.unit !== 0) out.customs.push({ item: label || 'Custom item', qty: num(l.qty), unit: l.unit, note: '' });
+    });
+    ORDER.forEach(function (k) {
+      out[k].forEach(function (x) { x.total = Math.round(x.unit * x.qty); });
+    });
+    return out;
+  }
+  function sum(list) { return list.reduce(function (a, x) { return a + x.total; }, 0); }
+  function grandTotal(L) { return ORDER.reduce(function (a, k) { return a + sum(L[k]); }, 0); }
+
+  /* ---- Rendering ---- */
+  function optionsHtml(kind, selected) {
+    var h = '<option value="">' + (kind === 'cakes' ? 'Choose a cake size…' : 'Choose an extra…') + '</option>';
+    var found = false;
+    if (kind === 'cakes') {
+      var groups = [], map = {};
+      prices.tiers.forEach(function (t) {
+        if (!map[t.group]) { map[t.group] = []; groups.push(t.group); }
+        map[t.group].push(t);
+      });
+      groups.forEach(function (g) {
+        h += '<optgroup label="' + esc(g) + '">';
+        map[g].forEach(function (t) {
+          var sel = t.name === selected; if (sel) found = true;
+          h += '<option value="' + esc(t.name) + '"' + (sel ? ' selected' : '') + '>' + esc(t.size) + ' · ' + fmt(t.price) + '</option>';
+        });
+        h += '</optgroup>';
+      });
+    } else {
+      prices.extras.forEach(function (x) {
+        var sel = x.name === selected; if (sel) found = true;
+        h += '<option value="' + esc(x.name) + '"' + (sel ? ' selected' : '') + '>' + esc(x.name) + ' · ' + fmt(x.price) + '</option>';
+      });
+    }
+    if (selected && !found) h += '<option value="' + esc(selected) + '" selected>' + esc(selected) + ' (not in price list)</option>';
+    return h;
+  }
+
+  function lineHtml(kind, l) {
+    var custom = kind === 'customs';
+    var item = custom
+      ? '<input type="text" data-f="label" value="' + esc(l.label) + '" placeholder="e.g. Early booking discount" aria-label="Description">'
+      : '<select data-f="item" aria-label="' + (kind === 'cakes' ? 'Cake size' : 'Extra') + '">' + optionsHtml(kind, l.item) + '</select>';
+    return '<div class="line" data-kind="' + kind + '" data-id="' + l.id + '">' +
+      '<div class="cell item" data-label="' + (custom ? 'Description' : (kind === 'cakes' ? 'Cake size' : 'Extra')) + '">' + item + '</div>' +
+      '<div class="cell" data-label="Qty"><input type="number" data-f="qty" min="0" step="any" inputmode="decimal" value="' + esc(l.qty) + '" aria-label="Quantity"></div>' +
+      '<div class="cell" data-label="Price"><span class="money"><input type="number" data-f="unit" step="0.01" inputmode="decimal" value="' + pounds(l.unit) + '" aria-label="Price each in pounds" class="' + (l.override ? 'is-edited' : '') + '"></span>' +
+        '<button type="button" class="reset" data-act="reset"' + (l.override ? '' : ' hidden') + '>Back to list price</button></div>' +
+      '<div class="cell total" data-label="Total"><output data-f="line">' + fmt(lineTotal(l)) + '</output></div>' +
+      '<button type="button" class="x" data-act="remove" aria-label="Remove this line">×</button>' +
+      (custom ? '' : '<div class="cell note"><input type="text" data-f="note" value="' + esc(l.note) + '" placeholder="Note (optional), e.g. gold leaf, lemon sponge" aria-label="Note"></div>') +
+    '</div>';
+  }
+
+  function renderGroup(kind) {
+    $(kind + 'List').innerHTML = S[kind].map(function (l) { return lineHtml(kind, l); }).join('');
+  }
+  function renderStarters() {
+    $('startersList').innerHTML = S.starters.map(function (s, i) {
+      return '<div class="starter" data-idx="' + i + '">' +
+        '<label class="chk"><input type="checkbox" data-f="on"' + (s.on ? ' checked' : '') + '><span>' + esc(s.name) + '</span></label>' +
+        '<div class="cell" data-label="Price"><span class="money"><input type="number" data-f="unit" step="0.01" inputmode="decimal" value="' + pounds(s.unit) + '" aria-label="Price for ' + esc(s.name) + '" class="' + (s.override ? 'is-edited' : '') + '"></span>' +
+        '<button type="button" class="reset" data-act="reset"' + (s.override ? '' : ' hidden') + '>Back to list price</button></div>' +
+      '</div>';
+    }).join('') || '<p class="hint">No starter costs found in the price list.</p>';
+  }
+  function renderAll() { renderStarters(); renderGroup('cakes'); renderGroup('extras'); renderGroup('customs'); refresh(); }
+
+  function refresh() {
+    var L = sectionLines(), subs = '';
+    ORDER.forEach(function (k) {
+      subs += '<div' + (L[k].length ? '' : ' class="zero"') + '><dt>' + TITLES[k] + '</dt><dd>' + fmt(sum(L[k])) + '</dd></div>';
+    });
+    $('total').textContent = fmt(grandTotal(L));
+    $('subs').innerHTML = subs;
+    Array.prototype.forEach.call(document.querySelectorAll('.line'), function (el) {
+      var kind = el.getAttribute('data-kind'), l = findLine(kind, +el.getAttribute('data-id'));
+      if (!l) return;
+      el.querySelector('output').textContent = fmt(kind !== 'customs' && !l.item ? 0 : lineTotal(l));
+    });
+  }
+
+  /* ---- Editing ---- */
+  function focusAfter(sel) { var el = document.querySelector(sel); if (el) el.focus(); }
+
+  function starterOf(t) { var row = t.closest('.starter'); return row ? S.starters[+row.getAttribute('data-idx')] : null; }
+
+  function markPrice(box, l) {
+    var edited = !!l.override;
+    var input = box.querySelector('[data-f="unit"]'), reset = box.querySelector('[data-act="reset"]');
+    if (input) input.classList.toggle('is-edited', edited);
+    if (reset) reset.hidden = !edited;
+  }
+
+  $('app').addEventListener('input', function (e) {
+    var t = e.target, f = t.getAttribute('data-f');
+    if (!f) return;
+    var st = starterOf(t);
+    if (st) {
+      if (f === 'unit') {
+        st.unit = pence(t.value);
+        var base = prices.starters.filter(function (p) { return p.name === st.name; })[0];
+        st.override = !base || st.unit !== base.price;
+        markPrice(t.closest(".starter"), st);
+      }
+      refresh();
+      return;
+    }
+    var row = t.closest('.line');
+    if (!row) return;
+    var kind = row.getAttribute('data-kind'), l = findLine(kind, +row.getAttribute('data-id'));
+    if (!l) return;
+    if (f === 'qty') l.qty = t.value === '' ? 0 : num(t.value);
+    else if (f === 'unit') {
+      l.unit = pence(t.value);
+      if (kind !== 'customs') {
+        var lp = listPrice(kind, l.item);
+        l.override = lp !== null && l.unit !== lp;
+        markPrice(row, l);
+      }
+    }
+    else if (f === 'note') l.note = t.value;
+    else if (f === 'label') l.label = t.value;
+    refresh();
+  });
+
+  $('app').addEventListener('change', function (e) {
+    var t = e.target, f = t.getAttribute('data-f');
+    if (!f) return;
+    var st = starterOf(t);
+    if (st) {
+      if (f === 'on') st.on = t.checked;
+      if (f === 'unit') t.value = pounds(st.unit);
+      refresh();
+      return;
+    }
+    var row = t.closest('.line');
+    if (!row) return;
+    var kind = row.getAttribute('data-kind'), id = +row.getAttribute('data-id'), l = findLine(kind, id);
+    if (!l) return;
+    if (f === 'item') {
+      l.item = t.value;
+      var lp = listPrice(kind, l.item);
+      l.unit = lp === null ? 0 : lp;
+      l.override = false;
+      renderGroup(kind); refresh();
+      focusAfter('.line[data-id="' + id + '"] [data-f="item"]');
+    } else if (f === 'unit') {
+      t.value = pounds(l.unit);
+    }
+  });
+
+  $('app').addEventListener('click', function (e) {
+    var add = e.target.closest('[data-add]');
+    if (add) {
+      var kind = add.getAttribute('data-add');
+      var l = kind === 'customs' ? blankCustom() : blankLine();
+      S[kind].push(l);
+      renderGroup(kind); refresh();
+      focusAfter('.line[data-id="' + l.id + '"] ' + (kind === 'customs' ? '[data-f="label"]' : '[data-f="item"]'));
+      return;
+    }
+    var act = e.target.closest('[data-act]');
+    if (!act) return;
+    var a = act.getAttribute('data-act');
+    var st = starterOf(act);
+    if (st && a === 'reset') {
+      var base = prices.starters.filter(function (p) { return p.name === st.name; })[0];
+      st.unit = base ? base.price : st.unit; st.override = false;
+      renderStarters(); refresh();
+      return;
+    }
+    var row = act.closest('.line');
+    if (!row) return;
+    var k = row.getAttribute('data-kind'), id = +row.getAttribute('data-id');
+    if (a === 'remove') {
+      S[k] = S[k].filter(function (x) { return x.id !== id; });
+      if (k === 'cakes' && !S.cakes.length) S.cakes.push(blankLine());
+      renderGroup(k); refresh();
+    } else if (a === 'reset') {
+      var ll = findLine(k, id), lp = ll ? listPrice(k, ll.item) : null;
+      if (ll && lp !== null) { ll.unit = lp; ll.override = false; renderGroup(k); refresh(); }
+    }
+  });
+
+  /* ---- Customer + outputs ---- */
+  function dateText(v) {
+    if (!v) return '';
+    var p = v.split('-'); if (p.length !== 3) return v;
+    var d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  }
+  function customer() {
+    return {
+      name: $('cName').value.trim(), contact: $('cContact').value.trim(), date: dateText($('cDate').value),
+      venue: $('cVenue').value.trim(), guests: $('cGuests').value.trim(), notes: $('cNotes').value.trim()
+    };
+  }
+  function todayText() { return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
+
+  function setStatus(msg, isErr) {
+    var s = $('status'); s.textContent = msg || ''; s.className = 'status' + (isErr ? ' err' : '');
+  }
+
+  function quoteText() {
+    var c = customer(), L = sectionLines(), t = [];
+    t.push('The Crumb Factory: cake quote');
+    if (c.name) t.push('For: ' + c.name);
+    if (c.date) t.push('Event: ' + c.date + (c.venue ? ' at ' + c.venue : ''));
+    else if (c.venue) t.push('Venue: ' + c.venue);
+    if (c.guests) t.push('Guests: ' + c.guests);
+    t.push('');
+    ORDER.forEach(function (k) {
+      if (!L[k].length) return;
+      t.push(TITLES[k]);
+      L[k].forEach(function (x) {
+        t.push('  ' + x.item + (x.qty !== 1 ? ' x' + x.qty : '') + (x.note ? ' (' + x.note + ')' : '') + ': ' + fmt(x.total));
+      });
+      t.push('');
+    });
+    t.push('TOTAL: ' + fmt(grandTotal(L)));
+    if (c.notes) { t.push(''); t.push(c.notes); }
+    return t.join('\n');
+  }
+
+  function renderPrint() {
+    var c = customer(), L = sectionLines();
+    var h = '<h1>The Crumb Factory</h1><p class="pv-sub">Cake quote &middot; ' + esc(todayText()) + '</p><dl>';
+    [['Customer', c.name], ['Contact', c.contact], ['Event', c.date], ['Venue', c.venue], ['Guests', c.guests]].forEach(function (r) {
+      if (r[1]) h += '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>';
+    });
+    h += '</dl><table><thead><tr><th>Item</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Total</th></tr></thead><tbody>';
+    ORDER.forEach(function (k) {
+      if (!L[k].length) return;
+      h += '<tr class="sec"><th colspan="4">' + TITLES[k] + '</th></tr>';
+      L[k].forEach(function (x) {
+        h += '<tr><td>' + esc(x.item) + (x.note ? '<br><small>' + esc(x.note) + '</small>' : '') + '</td><td class="n">' + esc(x.qty) + '</td><td class="n">' + fmt(x.unit) + '</td><td class="n">' + fmt(x.total) + '</td></tr>';
+      });
+    });
+    h += '</tbody><tfoot><tr><th colspan="3">Total</th><th class="n">' + fmt(grandTotal(L)) + '</th></tr></tfoot></table>';
+    if (c.notes) h += '<p class="pv-notes">' + esc(c.notes) + '</p>';
+    $('printView').innerHTML = h;
+  }
+  window.addEventListener('beforeprint', renderPrint);
+
+  /* Clipboard that still works inside embedded pages */
+  function copyToClipboard(text) {
+    function legacy() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacy(); });
+    }
+    return Promise.resolve(legacy());
+  }
+  function copyWithFallback(text, okMsg) {
+    var box = $('manualCopy'); box.hidden = true;
+    return copyToClipboard(text).then(function (ok) {
+      if (ok) { setStatus(okMsg, false); return; }
+      box.value = text; box.hidden = false; box.focus(); box.select();
+      setStatus('Your browser blocked copying. The text is selected below: press Ctrl+C (Cmd+C on a Mac).', true);
+    });
+  }
+
+  $('btnCopy').addEventListener('click', function () { copyWithFallback(quoteText(), 'Quote copied. Paste it into an email or message.'); });
+  $('btnPrint').addEventListener('click', function () {
+    renderPrint();
+    try { window.print(); } catch (e) { setStatus('Printing is blocked here. Open this page on its own and try again.', true); }
+  });
+
+  /* ---- Google Sheets copy ---- */
+  function safe(s) { return (typeof s === 'string' && /^[=+\-@]/.test(s)) ? "'" + s : s; }
+
+  function buildSheet() {
+    var c = customer(), L = sectionLines(), today = todayText();
+    var g = Number(c.guests);
+    var rows = [
+      ['The Crumb Factory: cake quote'],
+      ['Prepared', today],
+      ['Customer', safe(c.name)],
+      ['Contact', safe(c.contact)],
+      ['Event date', safe(c.date)],
+      ['Venue', safe(c.venue)],
+      ['Guests', c.guests !== '' && isFinite(g) ? g : ''],
+      ['Notes', safe(c.notes)],
+      [],
+      ['Section', 'Item', 'Qty', 'Unit price', 'Line total', 'Note']
+    ];
+    var headerRow = rows.length;
+    var first = headerRow + 1, any = false;
+    ORDER.forEach(function (k) {
+      L[k].forEach(function (x) {
+        any = true;
+        var r = rows.length + 1;
+        rows.push([TITLES[k], safe(x.item), x.qty, x.unit / 100, '=C' + r + '*D' + r, safe(x.note)]);
+      });
+    });
+    if (!any) { var r0 = rows.length + 1; rows.push(['', '', 0, 0, '=C' + r0 + '*D' + r0, '']); }
+    var last = rows.length;
+    rows.push([]);
+    var subFirst = rows.length + 1;
+    ORDER.forEach(function (k) {
+      if (L[k].length) rows.push(['', TITLES[k] + ' subtotal', '', '', '=SUMIF($A$' + first + ':$A$' + last + ',"' + TITLES[k] + '",$E$' + first + ':$E$' + last + ')']);
+    });
+    var subLast = rows.length;
+    var totalRow = rows.length + 1;
+    rows.push(['', 'TOTAL', '', '', '=SUM(E' + first + ':E' + last + ')']);
+    rows.push([]);
+    rows.push(['Price list', safe(prices.source)]);
+    rows = rows.map(function (r) { var x = r.slice(); while (x.length < 6) x.push(''); return x; });
+
+    var money = ['D' + first + ':E' + last, 'E' + totalRow];
+    if (subLast >= subFirst) money.push('E' + subFirst + ':E' + subLast);
+    var name = c.name || 'Customer';
+    return {
+      title: 'Quote - ' + name + ' - ' + new Date().toISOString().slice(0, 10),
+      grid: rows,
+      money: money,
+      bold: ['A1', 'A' + headerRow + ':F' + headerRow, 'B' + totalRow + ':E' + totalRow],
+      widths: { A: 110, B: 330, C: 60, D: 100, E: 110, F: 260 }
+    };
+  }
+
+  function tsvCell(v) {
+    var s = v == null ? '' : String(v);
+    return /[\t\n"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  function toTsv(grid) { return grid.map(function (r) { return r.map(tsvCell).join('\t'); }).join('\n'); }
+
+  function sheetsCfg() { return store(LS_SHEETS) || { url: '', key: '' }; }
+  function saveCfg() { store(LS_SHEETS, { url: $('gsUrl').value.trim(), key: $('gsKey').value }); }
+  (function () { var c = sheetsCfg(); $('gsUrl').value = c.url || ''; $('gsKey').value = c.key || ''; })();
+  $('gsUrl').addEventListener('change', saveCfg);
+  $('gsKey').addEventListener('change', saveCfg);
+
+  function setGsMsg(msg, isErr) { var m = $('gsMsg'); m.textContent = msg; m.style.color = isErr ? 'var(--err)' : ''; }
+  function urlProblem(url) {
+    if (!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(url)) return 'That does not look like a Web app URL. It should start with https://script.google.com/macros/s/ and end with /exec.';
+    return '';
+  }
+
+  function callScript(url, init) {
+    return fetch(url, init).then(function (r) { return r.text(); }).then(function (txt) {
+      try { return JSON.parse(txt); }
+      catch (e) { throw new Error('Google answered with a page instead of data. Re-deploy the script with access set to Anyone, then try again.'); }
+    });
+  }
+
+  $('btnTest').addEventListener('click', function () {
+    saveCfg();
+    var c = sheetsCfg(), p = urlProblem(c.url);
+    if (p) { setGsMsg(p, true); return; }
+    if (!c.key) { setGsMsg('Enter your key.', true); return; }
+    setGsMsg('Testing…', false);
+    callScript(c.url + '?key=' + encodeURIComponent(c.key), { method: 'GET' }).then(function (d) {
+      setGsMsg(d.ok ? 'Connected.' : (d.error || 'The script said no.'), !d.ok);
+    }).catch(function (err) { setGsMsg(err.message || 'Could not reach the script.', true); });
+  });
+
+  $('btnSheets').addEventListener('click', function () {
+    var btn = $('btnSheets'), c = sheetsCfg();
+    var p = c.url ? urlProblem(c.url) : 'Set up the Google Sheets connection first (it takes a couple of minutes).';
+    if (p || !c.key) {
+      $('sheetsSetup').open = true;
+      setStatus(p || 'Enter your key in the Google Sheets set-up.', true);
+      $('sheetsSetup').scrollIntoView({ block: 'nearest' });
+      return;
+    }
+    var sh = buildSheet();
+    btn.disabled = true; setStatus('Saving to Google Sheets…', false);
+    callScript(c.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ key: c.key, title: sh.title, grid: sh.grid, money: sh.money, bold: sh.bold, widths: sh.widths })
+    }).then(function (d) {
+      if (!d.ok) throw new Error(d.error || 'The script refused the quote.');
+      var s = $('status'); s.className = 'status'; s.textContent = 'Saved. ';
+      if (typeof d.url === 'string' && d.url.indexOf('https://docs.google.com/') === 0) {
+        var a = document.createElement('a'); a.href = d.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open the Google Sheet';
+        s.appendChild(a);
+      }
+    }).catch(function (err) {
+      setStatus((err && err.message ? err.message : 'Could not reach Google.') + ' If you are not sure it saved, check your Drive before trying again.', true);
+    }).then(function () { btn.disabled = false; });
+  });
+
+  $('btnTsv').addEventListener('click', function () {
+    copyWithFallback(toTsv(buildSheet().grid), 'Copied. Open a blank Google Sheet and paste into cell A1.');
+  });
+
+  /* ---- Price list: update from the spreadsheet (read only) ---- */
+  function loadSheetJS() {
+    return new Promise(function (resolve, reject) {
+      if (window.XLSX) return resolve(window.XLSX);
+      var s = document.createElement('script');
+      s.src = SHEETJS; s.crossOrigin = 'anonymous';
+      s.onload = function () { window.XLSX ? resolve(window.XLSX) : reject(new Error('The spreadsheet reader did not start.')); };
+      s.onerror = function () { reject(new Error('Could not load the spreadsheet reader. Check your internet connection and try again.')); };
+      document.head.appendChild(s);
+    });
+  }
+
+  function parseLookups(rows) {
+    var st = [], ti = [], ex = [], re = /^(.+?) - (\d+"\s?.+)$/;
+    for (var r = 2; r < rows.length; r++) {
+      var row = rows[r] || [], name = row[0], val = row[1];
+      if (typeof name !== 'string' || typeof val !== 'number') continue;
+      name = name.trim();
+      var p = Math.round(val * 100);
+      if (name.indexOf('Extras - ') === 0) ex.push({ name: name.slice(9), price: p });
+      else {
+        var m = re.exec(name);
+        if (m) ti.push({ name: name, group: m[1], size: m[2], price: p });
+        else st.push({ name: name, price: p });
+      }
+    }
+    return { starters: st, tiers: ti, extras: ex };
+  }
+
+  function changedCount(a, b) {
+    var n = 0;
+    ['starters', 'tiers', 'extras'].forEach(function (k) {
+      b[k].forEach(function (x) {
+        var o = a[k].filter(function (y) { return y.name === x.name; })[0];
+        if (!o || o.price !== x.price) n++;
+      });
+    });
+    return n;
+  }
+
+  function afterPriceChange() {
+    S.starters = starterState(S.starters);
+    ['cakes', 'extras'].forEach(function (k) {
+      S[k].forEach(function (l) {
+        var lp = listPrice(k, l.item);
+        if (lp !== null && !l.override) l.unit = lp;
+        if (lp !== null && l.override && l.unit === lp) l.override = false;
+      });
+    });
+    renderAll(); showPriceSource();
+  }
+
+  function showPriceSource() {
+    $('priceSource').textContent = 'Price list: ' + prices.source;
+    $('btnResetPrices').hidden = prices === BUILTIN;
+  }
+
+  function importMsg(msg, isErr) { var m = $('importMsg'); m.textContent = msg; m.style.color = isErr ? 'var(--err)' : ''; }
+
+  $('btnImport').addEventListener('click', function () { $('fileImport').click(); });
+  $('fileImport').addEventListener('change', function (e) {
+    var file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    importMsg('Reading ' + file.name + '…', false);
+    loadSheetJS().then(function (X) {
+      return file.arrayBuffer().then(function (buf) {
+        var wb = X.read(buf, { type: 'array', sheets: 'Lookups' });
+        var ws = wb.Sheets && wb.Sheets.Lookups;
+        if (!ws) throw new Error('I could not find a sheet called Lookups in that file.');
+        var res = parseLookups(X.utils.sheet_to_json(ws, { header: 1, raw: true, defval: null }));
+        if (!res.tiers.length || !res.extras.length) throw new Error('That does not look like your quote spreadsheet: I need the Lookups sheet with cake prices and extras, saved with its prices showing.');
+        var changed = changedCount(prices, res);
+        prices = { source: file.name + ' (loaded ' + todayText() + ')', starters: res.starters, tiers: res.tiers, extras: res.extras };
+        store(LS_PRICES, prices);
+        afterPriceChange();
+        importMsg('Loaded ' + res.tiers.length + ' cake sizes, ' + res.extras.length + ' extras and ' + res.starters.length + ' starter costs. ' +
+          (changed ? changed + ' price' + (changed === 1 ? '' : 's') + ' changed. ' : 'No prices changed. ') +
+          'Prices you had edited on this quote were left alone. Your file was only read, never changed.', false);
+      });
+    }).catch(function (err) { importMsg(err.message || 'Could not read that file.', true); });
+  });
+
+  $('btnResetPrices').addEventListener('click', function () {
+    prices = BUILTIN; store(LS_PRICES, null); afterPriceChange();
+    importMsg('Back to the built-in prices.', false);
+  });
+
+  /* ---- New quote / leaving the page ---- */
+  function hasContent() {
+    var c = customer();
+    return S.starters.some(function (s) { return s.on; }) || S.cakes.some(function (l) { return l.item; }) || S.extras.some(function (l) { return l.item; }) ||
+      S.customs.some(function (l) { return l.label.trim() || l.unit !== 0; }) || Object.keys(c).some(function (k) { return c[k]; });
+  }
+  var newTimer = null;
+  $('btnNew').addEventListener('click', function () {
+    var b = $('btnNew');
+    if (hasContent() && !newTimer) {
+      b.textContent = 'Click again to clear this quote';
+      newTimer = setTimeout(function () { newTimer = null; b.textContent = 'Start a new quote'; }, 4000);
+      return;
+    }
+    clearTimeout(newTimer); newTimer = null; b.textContent = 'Start a new quote';
+    ['cName', 'cContact', 'cDate', 'cVenue', 'cGuests', 'cNotes'].forEach(function (id) { $(id).value = ''; });
+    S = { starters: starterState(), cakes: [blankLine()], extras: [], customs: [] };
+    $('manualCopy').hidden = true; setStatus('', false);
+    renderAll();
+  });
+  window.addEventListener('beforeunload', function (e) {
+    if (hasContent()) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  /* ---- Start ---- */
+  showPriceSource();
+  renderAll();
+})();
+</script>
+</body>
+</html>
